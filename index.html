@@ -94,7 +94,7 @@
     .animate-fade-up { animation: fadeSlideUp 0.35s ease forwards; }
   </style>
 </head>
-<body class="bg-obsidian text-ivory antialiased selection:bg-gold-400/30 selection:text-gold-100">
+<body class="bg-obsidian text-ivory antialiased selection:bg-gold-400/30 selection:text-gold-100 pb-20 lg:pb-0">
 
   <!-- Top Announcement Bar -->
   <div class="bg-gradient-to-l from-gold-600/25 via-gold-400/20 to-gold-600/25 border-b border-gold-300/20 text-center py-2 px-4 text-xs sm:text-sm text-gold-100">
@@ -235,6 +235,15 @@
     </div>
   </section>
 
+  <!-- LUXURY MAISON STRIP -->
+  <section aria-label="أرقى دور العطور العالمية" class="border-y border-gold-300/15 bg-velvet/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex items-center gap-2.5 overflow-x-auto custom-scroll pb-1" id="maisonStrip">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </section>
+
   <!-- CATALOG & SMART FILTERING -->
   <main id="catalogSection" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
     <!-- Section Header + Search -->
@@ -273,6 +282,12 @@
           <span class="text-xs text-muted ml-2">التصنيف:</span>
           <!-- Injected via JS -->
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-muted ml-1">الدار العالمية:</span>
+          <select id="brandSelect" aria-label="تصفية حسب الدار" class="bg-obsidian/85 border border-gold-300/25 rounded-full px-3 py-1 text-xs text-gold-200 focus:outline-none focus:border-gold-300 cursor-pointer">
+            <option value="الكل">جميع الدور العالمية (60 عطر)</option>
+          </select>
+        </div>
         <div class="flex flex-wrap items-center gap-2" id="seasonFilters">
           <span class="text-xs text-muted ml-2">الموسم:</span>
           <!-- Injected via JS -->
@@ -291,6 +306,10 @@
     <!-- Product Grid -->
     <div id="perfumeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       <!-- Cards rendered dynamically -->
+    </div>
+    <div id="loadMoreWrap" class="hidden mt-8 text-center flex flex-wrap items-center justify-center gap-3">
+      <button type="button" id="loadMoreBtn" class="gold-btn px-7 py-3 rounded-xl font-bold text-sm">عرض المزيد من العطور</button>
+      <button type="button" id="showAllBtn" class="px-6 py-3 rounded-xl bg-card border border-gold-300/35 text-gold-200 text-sm font-bold hover:bg-gold-300/15 transition">عرض الكل</button>
     </div>
 
     <!-- Empty State -->
@@ -484,6 +503,34 @@
     </div>
   </div>
 
+  <!-- MOBILE APP BOTTOM NAVIGATION BAR -->
+  <nav aria-label="التنقل السريع للهاتف" class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-panel border-t border-gold-300/25 px-2 py-1.5 flex items-center justify-around">
+    <a href="#catalogSection" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] text-ivory/85 hover:text-gold-300">
+      <i data-lucide="store" class="w-5 h-5"></i>
+      <span>المتجر</span>
+    </a>
+    <button type="button" id="mNavSearchBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] text-ivory/85 hover:text-gold-300">
+      <i data-lucide="search" class="w-5 h-5"></i>
+      <span>بحث</span>
+    </button>
+    <button type="button" id="mNavSommelierBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] text-gold-300 font-bold">
+      <div class="w-8 h-8 -mt-4 rounded-full gold-btn flex items-center justify-center shadow-lg border border-obsidian">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+      </div>
+      <span>الخبير</span>
+    </button>
+    <button type="button" id="mNavWishBtn" class="relative flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] text-ivory/85 hover:text-gold-300">
+      <i data-lucide="heart" class="w-5 h-5"></i>
+      <span>المفضلة</span>
+      <span id="mWishBadge" class="hidden absolute top-0 left-2 min-w-[15px] h-[15px] rounded-full bg-gold-400 text-obsidian text-[9px] font-bold flex items-center justify-center">0</span>
+    </button>
+    <button type="button" id="mNavCartBtn" class="relative flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] text-ivory/85 hover:text-gold-300">
+      <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+      <span>الحقيبة</span>
+      <span id="mCartBadge" class="min-w-[16px] h-[16px] px-1 rounded-full bg-gold-400 text-obsidian text-[9px] font-bold flex items-center justify-center">0</span>
+    </button>
+  </nav>
+
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toastContainer" class="fixed bottom-5 left-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -511,6 +558,7 @@
       {
         id: "oud-asrih-royal",
         name: "عود اصريح الملكي",
+        brand: "دار اصريح",
         enName: "Oud Asrih Royal",
         concentration: "Extrait de Parfum 35%",
         family: "شرقي وعود",
@@ -542,6 +590,7 @@
       {
         id: "iris-velours",
         name: "سوسن تيتوان المخملي",
+        brand: "دار اصريح",
         enName: "Iris Velours",
         concentration: "Eau de Parfum Intense",
         family: "زهري وبودري",
@@ -572,6 +621,7 @@
       {
         id: "or-de-mediterranee",
         name: "ذهب المتوسط",
+        brand: "دار اصريح",
         enName: "Or de Méditerranée",
         concentration: "Eau de Parfum",
         family: "حمضيات",
@@ -602,6 +652,7 @@
       {
         id: "rose-damas-cuir",
         name: "وردة دمشق والجلد",
+        brand: "دار اصريح",
         enName: "Rose de Damas & Cuir",
         concentration: "Extrait de Parfum 32%",
         family: "جلد وتوابل",
@@ -632,6 +683,7 @@
       {
         id: "bleu-atlas",
         name: "أزرق الأطلس",
+        brand: "دار اصريح",
         enName: "Bleu d'Atlas",
         concentration: "Eau de Parfum",
         family: "خشبي ومنعش",
@@ -662,6 +714,7 @@
       {
         id: "ambre-nocturne",
         name: "عنبر الليل الدافئ",
+        brand: "دار اصريح",
         enName: "Ambre Nocturne",
         concentration: "Extrait de Parfum 34%",
         family: "شرقي وعود",
@@ -692,6 +745,7 @@
       {
         id: "elixir-pur",
         name: "إليكسير النقاء",
+        brand: "دار اصريح",
         enName: "Élixir Pur",
         concentration: "Eau de Parfum",
         family: "زهري وبودري",
@@ -722,6 +776,7 @@
       {
         id: "rubis-epice",
         name: "روبي سبايس",
+        brand: "دار اصريح",
         enName: "Rubis Épicé",
         concentration: "Eau de Parfum Intense",
         family: "جلد وتوابل",
@@ -751,6 +806,13 @@
       }
     ];
 
+    const GLOBAL_CATALOG_RAW = [{"id": "dior-sauvage-edp", "name": "سوفاج أو دو بارفان", "enName": "Sauvage EDP", "brand": "Dior", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "يومي وعمل", "price50": 950, "price100": 1380, "price10": 150, "stock": 20, "rating": 4.8, "sales": 300, "longevity": 10, "sillage": 8.8, "badge": "أيقونة عالمية", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر سوفاج أو دو بارفان (Sauvage EDP) من دار Dior العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين برغموت كالابريا وفلفل سيتشوان, خزامى فوق قاعدة غنية من أمبروكسان, فانيليا بابوا.", "notes": {"top": ["برغموت كالابريا"], "heart": ["فلفل سيتشوان", "خزامى", "يانسون"], "base": ["أمبروكسان", "فانيليا بابوا"]}, "dna": [40, 85, 88, 25, 78, 55], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "dior-homme-intense", "name": "ديور أوم إنتنس", "enName": "Dior Homme Intense", "brand": "Dior", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 1050, "price100": 1490, "price10": 165, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 11, "sillage": 8.2, "badge": "ملك السوسن", "imageKey": "iris", "pairWith": "oud-asrih-royal", "description": "عطر ديور أوم إنتنس (Dior Homme Intense) من دار Dior العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين خزامى وسوسن توسكانا, أمبرت فوق قاعدة غنية من أرز فيرجينيا, نجيل الهند.", "notes": {"top": ["خزامى"], "heart": ["سوسن توسكانا", "أمبرت", "كمثرى"], "base": ["أرز فيرجينيا", "نجيل الهند"]}, "dna": [45, 78, 40, 92, 42, 68], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "dior-fahrenheit", "name": "فهرنهايت", "enName": "Fahrenheit", "brand": "Dior", "concentration": "Eau de Toilette", "family": "جلد وتوابل", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 890, "price100": 1280, "price10": 140, "stock": 20, "rating": 4.8, "sales": 240, "longevity": 10, "sillage": 8.5, "badge": "كلاسيكي خالد", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر فهرنهايت (Fahrenheit) من دار Dior العالمية بتركيز Eau de Toilette؛ توليفة متوازنة تجمع بين ماندرين صقلية, خزامى وأوراق البنفسج, جوزة الطيب فوق قاعدة غنية من جلد, نجيل الهند.", "notes": {"top": ["ماندرين صقلية", "خزامى"], "heart": ["أوراق البنفسج", "جوزة الطيب", "قرنفل"], "base": ["جلد", "نجيل الهند", "باتشولي"]}, "dna": [55, 80, 45, 50, 82, 40], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "dior-miss-dior", "name": "ميس ديور أو دو بارفان", "enName": "Miss Dior EDP", "brand": "Dior", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "نسائي", "season": "يومي وعمل", "price50": 980, "price100": 1420, "price10": 155, "stock": 20, "rating": 4.8, "sales": 330, "longevity": 9, "sillage": 7.8, "badge": "أنوثة باريسية", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر ميس ديور أو دو بارفان (Miss Dior EDP) من دار Dior العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين سوسن, فاوانيا وورد سنتيفوليا, مشمش فوق قاعدة غنية من فانيليا, مسك.", "notes": {"top": ["سوسن", "فاوانيا", "زنبق الوادي"], "heart": ["ورد سنتيفوليا", "مشمش", "خوخ"], "base": ["فانيليا", "مسك", "تونكا", "صندل"]}, "dna": [25, 45, 65, 96, 20, 74], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 9 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "bleu-de-chanel-edp", "name": "بلو دو شانيل أو دو بارفان", "enName": "Bleu de Chanel EDP", "brand": "Chanel", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "يومي وعمل", "price50": 1180, "price100": 1650, "price10": 180, "stock": 20, "rating": 4.8, "sales": 330, "longevity": 10, "sillage": 8.4, "badge": "الأكثر طلباً", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر بلو دو شانيل أو دو بارفان (Bleu de Chanel EDP) من دار Chanel العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين جريب فروت, ليمون وزنجبيل, جوزة الطيب فوق قاعدة غنية من بخور, عنبر.", "notes": {"top": ["جريب فروت", "ليمون", "نعناع", "فلفل وردي"], "heart": ["زنجبيل", "جوزة الطيب", "ياسمين"], "base": ["بخور", "عنبر", "صندل", "أرز"]}, "dna": [42, 88, 90, 35, 62, 48], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "chanel-allure-sport-ee", "name": "ألور أوم سبورت أو إكستريم", "enName": "Allure Homme Sport Eau Extrême", "brand": "Chanel", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "يومي وعمل", "price50": 1150, "price100": 1590, "price10": 175, "stock": 20, "rating": 4.8, "sales": 300, "longevity": 10, "sillage": 8.5, "badge": "انتعاش رياضي فاخر", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر ألور أوم سبورت أو إكستريم (Allure Homme Sport Eau Extrême) من دار Chanel العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين يوسفي, نعناع وفلفل أسود فوق قاعدة غنية من تونكا, مسك.", "notes": {"top": ["يوسفي", "نعناع", "سرو"], "heart": ["فلفل أسود"], "base": ["تونكا", "مسك", "صندل", "أرز"]}, "dna": [32, 76, 86, 28, 55, 68], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "chanel-edition-blanche", "name": "ألور أوم إيديشن بلانش", "enName": "Allure Homme Édition Blanche", "brand": "Chanel", "concentration": "Eau de Parfum", "family": "حمضيات", "gender": "رجالي", "season": "صيفي ومنعش", "price50": 1120, "price100": 1550, "price10": 175, "stock": 20, "rating": 4.8, "sales": 270, "longevity": 8, "sillage": 7.2, "badge": "فطيرة الليمون الفاخرة", "imageKey": "citrus", "pairWith": "oud-asrih-royal", "description": "عطر ألور أوم إيديشن بلانش (Allure Homme Édition Blanche) من دار Chanel العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين ليمون صقلية, برغموت وخشب الصندل فوق قاعدة غنية من فانيليا مدغشقر, نجيل الهند.", "notes": {"top": ["ليمون صقلية", "برغموت"], "heart": ["خشب الصندل"], "base": ["فانيليا مدغشقر", "نجيل الهند", "عنبر"]}, "dna": [28, 65, 92, 22, 45, 70], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 8 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "chanel-coco-mademoiselle", "name": "كوكو مدموزيل", "enName": "Coco Mademoiselle", "brand": "Chanel", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "نسائي", "season": "يومي وعمل", "price50": 1190, "price100": 1680, "price10": 185, "stock": 20, "rating": 4.9, "sales": 340, "longevity": 11, "sillage": 8.6, "badge": "أيقونة نسائية", "imageKey": "iris", "pairWith": "oud-asrih-royal", "description": "عطر كوكو مدموزيل (Coco Mademoiselle) من دار Chanel العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين برتقال, ماندرين وورد تركي, ياسمين فوق قاعدة غنية من باتشولي, مسك أبيض.", "notes": {"top": ["برتقال", "ماندرين", "برغموت"], "heart": ["ورد تركي", "ياسمين", "ميموزا"], "base": ["باتشولي", "مسك أبيض", "فانيليا"]}, "dna": [40, 58, 68, 92, 35, 72], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "tf-oud-wood", "name": "عود وود", "enName": "Oud Wood", "brand": "Tom Ford", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 1850, "price100": 2750, "price10": 280, "stock": 20, "rating": 4.8, "sales": 200, "longevity": 9, "sillage": 7.6, "badge": "نيش عالمي", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر عود وود (Oud Wood) من دار Tom Ford العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين هيل, فلفل سيتشوان وعود, خشب الورد فوق قاعدة غنية من نجيل الهند, تونكا.", "notes": {"top": ["هيل", "فلفل سيتشوان"], "heart": ["عود", "خشب الورد", "صندل"], "base": ["نجيل الهند", "تونكا", "عنبر"]}, "dna": [88, 95, 32, 22, 78, 58], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 9 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "tf-tobacco-vanille", "name": "توباكو فانيلا", "enName": "Tobacco Vanille", "brand": "Tom Ford", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 1950, "price100": 2850, "price10": 290, "stock": 20, "rating": 4.9, "sales": 300, "longevity": 14, "sillage": 9.5, "badge": "دفء شتوي أسطوري", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر توباكو فانيلا (Tobacco Vanille) من دار Tom Ford العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين أوراق التبغ, توابل شرقية وفانيليا, كاكاو فوق قاعدة غنية من فواكه مجففة, أخشاب دافئة.", "notes": {"top": ["أوراق التبغ", "توابل شرقية"], "heart": ["فانيليا", "كاكاو", "تونكا", "زهر التبغ"], "base": ["فواكه مجففة", "أخشاب دافئة"]}, "dna": [92, 65, 10, 20, 92, 98], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 14 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "tf-ombre-leather", "name": "أومبري ليذر", "enName": "Ombré Leather", "brand": "Tom Ford", "concentration": "Eau de Parfum", "family": "جلد وتوابل", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 1390, "price100": 1950, "price10": 210, "stock": 20, "rating": 4.9, "sales": 340, "longevity": 12, "sillage": 8.9, "badge": "جلد إيطالي فاخر", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر أومبري ليذر (Ombré Leather) من دار Tom Ford العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين هيل وجلد أسود, ياسمين سامباك فوق قاعدة غنية من عنبر, طحلب البلوط.", "notes": {"top": ["هيل"], "heart": ["جلد أسود", "ياسمين سامباك"], "base": ["عنبر", "طحلب البلوط", "باتشولي"]}, "dna": [72, 74, 20, 48, 76, 52], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 12 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "tf-black-orchid", "name": "بلاك أوركيد", "enName": "Black Orchid", "brand": "Tom Ford", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 1250, "price100": 1790, "price10": 190, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 12, "sillage": 9.2, "badge": "ساحر وغامض", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر بلاك أوركيد (Black Orchid) من دار Tom Ford العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين كمأة, غاردينيا وأوركيد سوداء, توابل فوق قاعدة غنية من شوكولاتة داكنة, باتشولي.", "notes": {"top": ["كمأة", "غاردينيا", "كشمش أسود", "يلانغ"], "heart": ["أوركيد سوداء", "توابل", "لوتس"], "base": ["شوكولاتة داكنة", "باتشولي", "فانيليا", "بخور"]}, "dna": [82, 65, 18, 86, 75, 88], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 12 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "tf-lost-cherry", "name": "لوست شيري", "enName": "Lost Cherry", "brand": "Tom Ford", "concentration": "Eau de Parfum", "family": "جلد وتوابل", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 2100, "price100": 3100, "price10": 310, "stock": 20, "rating": 4.8, "sales": 250, "longevity": 9, "sillage": 8.0, "badge": "كرز فاخر", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر لوست شيري (Lost Cherry) من دار Tom Ford العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين كرز أسود, لوز مر وورد تركي, ياسمين فوق قاعدة غنية من بلسم بيرو, تونكا.", "notes": {"top": ["كرز أسود", "لوز مر"], "heart": ["ورد تركي", "ياسمين", "برقوق"], "base": ["بلسم بيرو", "تونكا", "صندل", "نجيل الهند"]}, "dna": [62, 50, 35, 65, 65, 95], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 9 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "creed-aventus", "name": "كريد أفينتوس", "enName": "Aventus", "brand": "Creed", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "يومي وعمل", "price50": 2150, "price100": 2990, "price10": 295, "stock": 20, "rating": 4.8, "sales": 300, "longevity": 10, "sillage": 8.7, "badge": "ملك العطور الرجالية", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر كريد أفينتوس (Aventus) من دار Creed العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين أناناس, برغموت وبتولا مدخنة, باتشولي فوق قاعدة غنية من مسك, طحلب البلوط.", "notes": {"top": ["أناناس", "برغموت", "كشمش أسود", "تفاح"], "heart": ["بتولا مدخنة", "باتشولي", "ياسمين مغربي"], "base": ["مسك", "طحلب البلوط", "عنبر رمادي", "فانيليا"]}, "dna": [45, 92, 86, 30, 52, 62], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "creed-green-irish-tweed", "name": "غرين آيريش تويد", "enName": "Green Irish Tweed", "brand": "Creed", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "يومي وعمل", "price50": 1980, "price100": 2790, "price10": 275, "stock": 20, "rating": 4.8, "sales": 330, "longevity": 10, "sillage": 8.1, "badge": "أناقة خضراء", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر غرين آيريش تويد (Green Irish Tweed) من دار Creed العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين لويزة الليمون, سوسن وأوراق البنفسج فوق قاعدة غنية من عنبر رمادي, خشب الصندل.", "notes": {"top": ["لويزة الليمون", "سوسن"], "heart": ["أوراق البنفسج"], "base": ["عنبر رمادي", "خشب الصندل"]}, "dna": [25, 84, 94, 48, 35, 32], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "creed-silver-mountain", "name": "سيلفر ماونتن ووتر", "enName": "Silver Mountain Water", "brand": "Creed", "concentration": "Eau de Parfum", "family": "حمضيات", "gender": "للجنسين", "season": "صيفي ومنعش", "price50": 1950, "price100": 2750, "price10": 270, "stock": 20, "rating": 4.8, "sales": 300, "longevity": 8, "sillage": 7.6, "badge": "نقاء جبال الألب", "imageKey": "citrus", "pairWith": "oud-asrih-royal", "description": "عطر سيلفر ماونتن ووتر (Silver Mountain Water) من دار Creed العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين برغموت, ماندرين وشاي أخضر, كشمش أسود فوق قاعدة غنية من مسك, بيتيغرين.", "notes": {"top": ["برغموت", "ماندرين"], "heart": ["شاي أخضر", "كشمش أسود"], "base": ["مسك", "بيتيغرين", "صندل"]}, "dna": [18, 52, 98, 40, 25, 34], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 8 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "mfk-baccarat-540", "name": "باكارا روج 540", "enName": "Baccarat Rouge 540", "brand": "MFK", "concentration": "Extrait de Parfum", "family": "شرقي وعود", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 2100, "price100": 3250, "price10": 320, "stock": 20, "rating": 4.9, "sales": 250, "longevity": 14, "sillage": 9.6, "badge": "ظاهرة عالمية", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر باكارا روج 540 (Baccarat Rouge 540) من دار MFK العالمية بتركيز Extrait de Parfum؛ توليفة متوازنة تجمع بين زعفران, لوز مر وياسمين مصري, خشب الأرز فوق قاعدة غنية من عنبر رمادي, مسك.", "notes": {"top": ["زعفران", "لوز مر"], "heart": ["ياسمين مصري", "خشب الأرز"], "base": ["عنبر رمادي", "مسك", "أخشاب"]}, "dna": [88, 72, 24, 58, 74, 96], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 14 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "mfk-grand-soir", "name": "غران سوار", "enName": "Grand Soir", "brand": "MFK", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 1850, "price100": 2690, "price10": 270, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 13, "sillage": 9.1, "badge": "عنبر باريسي ملكي", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر غران سوار (Grand Soir) من دار MFK العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين لابدانوم إسباني وبنزوين سيام, لابدانوم فوق قاعدة غنية من عنبر, فانيليا مدغشقر.", "notes": {"top": ["لابدانوم إسباني"], "heart": ["بنزوين سيام", "لابدانوم"], "base": ["عنبر", "فانيليا مدغشقر", "تونكا"]}, "dna": [95, 58, 12, 18, 72, 95], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 13 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "mfk-oud-satin-mood", "name": "عود ساتان مود", "enName": "Oud Satin Mood", "brand": "MFK", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 2050, "price100": 2950, "price10": 295, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 15, "sillage": 9.7, "badge": "عود وورد مخملي", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر عود ساتان مود (Oud Satin Mood) من دار MFK العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين بنفسج, فراولة وورد بلغاري, ورد تركي فوق قاعدة غنية من فانيليا, عنبر.", "notes": {"top": ["بنفسج", "فراولة"], "heart": ["ورد بلغاري", "ورد تركي", "عود لاوسي"], "base": ["فانيليا", "عنبر", "بنزوين"]}, "dna": [94, 55, 15, 90, 50, 94], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 15 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "ysl-la-nuit", "name": "لا نوي دو لوم", "enName": "La Nuit de L'Homme", "brand": "YSL", "concentration": "Eau de Toilette", "family": "جلد وتوابل", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 790, "price100": 1150, "price10": 135, "stock": 20, "rating": 4.8, "sales": 340, "longevity": 8, "sillage": 7.5, "badge": "سحر المساء", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر لا نوي دو لوم (La Nuit de L'Homme) من دار YSL العالمية بتركيز Eau de Toilette؛ توليفة متوازنة تجمع بين هيل وخزامى, أرز فيرجينيا فوق قاعدة غنية من نجيل الهند, كمون.", "notes": {"top": ["هيل"], "heart": ["خزامى", "أرز فيرجينيا", "برغموت"], "base": ["نجيل الهند", "كمون"]}, "dna": [68, 76, 48, 42, 92, 60], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 8 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "ysl-y-edp", "name": "واي أو دو بارفان", "enName": "Y EDP", "brand": "YSL", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "يومي وعمل", "price50": 890, "price100": 1290, "price10": 145, "stock": 20, "rating": 4.9, "sales": 240, "longevity": 11, "sillage": 8.8, "badge": "عصري فواح", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر واي أو دو بارفان (Y EDP) من دار YSL العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين تفاح, زنجبيل ومريمية, توت العرعر فوق قاعدة غنية من أمبر وود, تونكا.", "notes": {"top": ["تفاح", "زنجبيل", "برغموت"], "heart": ["مريمية", "توت العرعر", "إبرة الراعي"], "base": ["أمبر وود", "تونكا", "أرز", "لبان"]}, "dna": [38, 82, 88, 35, 58, 66], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "ysl-tuxedo", "name": "توكسيدو", "enName": "Tuxedo", "brand": "YSL", "concentration": "Eau de Parfum", "family": "جلد وتوابل", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 1790, "price100": 2490, "price10": 260, "stock": 20, "rating": 4.9, "sales": 340, "longevity": 11, "sillage": 8.5, "badge": "باتشولي راقي", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر توكسيدو (Tuxedo) من دار YSL العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين أوراق البنفسج, كزبرة وورد, فلفل أسود فوق قاعدة غنية من باتشولي, عنبر رمادي.", "notes": {"top": ["أوراق البنفسج", "كزبرة", "برغموت"], "heart": ["ورد", "فلفل أسود", "زنبق الوادي"], "base": ["باتشولي", "عنبر رمادي", "فانيليا بوربون"]}, "dna": [78, 74, 34, 56, 86, 72], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "ysl-libre-intense", "name": "ليبر إنتنس", "enName": "Libre Intense", "brand": "YSL", "concentration": "Eau de Parfum Intense", "family": "زهري وبودري", "gender": "نسائي", "season": "شتوي ومسائي", "price50": 990, "price100": 1420, "price10": 160, "stock": 20, "rating": 4.9, "sales": 340, "longevity": 11, "sillage": 8.7, "badge": "جرأة أنثوية", "imageKey": "citrus", "pairWith": "oud-asrih-royal", "description": "عطر ليبر إنتنس (Libre Intense) من دار YSL العالمية بتركيز Eau de Parfum Intense؛ توليفة متوازنة تجمع بين خزامى, ماندرين وزهر البرتقال, أوركيد فوق قاعدة غنية من فانيليا مدغشقر, تونكا.", "notes": {"top": ["خزامى", "ماندرين", "برغموت"], "heart": ["زهر البرتقال", "أوركيد", "ياسمين"], "base": ["فانيليا مدغشقر", "تونكا", "عنبر رمادي"]}, "dna": [52, 48, 56, 90, 38, 86], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "prada-lhomme", "name": "برادا لوم", "enName": "Prada L'Homme", "brand": "Prada", "concentration": "Eau de Toilette", "family": "زهري وبودري", "gender": "رجالي", "season": "يومي وعمل", "price50": 850, "price100": 1190, "price10": 140, "stock": 20, "rating": 4.8, "sales": 200, "longevity": 9, "sillage": 7.6, "badge": "سيد النظافة المكتبية", "imageKey": "iris", "pairWith": "oud-asrih-royal", "description": "عطر برادا لوم (Prada L'Homme) من دار Prada العالمية بتركيز Eau de Toilette؛ توليفة متوازنة تجمع بين نيرولي, فلفل أسود وسوسن, عنبر فوق قاعدة غنية من باتشولي, خشب الصندل.", "notes": {"top": ["نيرولي", "فلفل أسود", "هيل"], "heart": ["سوسن", "عنبر", "بنفسج", "إبرة الراعي"], "base": ["باتشولي", "خشب الصندل", "أرز"]}, "dna": [28, 68, 80, 94, 40, 52], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 9 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "prada-lhomme-intense", "name": "برادا لوم إنتنس", "enName": "Prada L'Homme Intense", "brand": "Prada", "concentration": "Eau de Parfum", "family": "جلد وتوابل", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 940, "price100": 1320, "price10": 155, "stock": 20, "rating": 4.9, "sales": 290, "longevity": 11, "sillage": 8.4, "badge": "سوسن وجلد دافئ", "imageKey": "iris", "pairWith": "oud-asrih-royal", "description": "عطر برادا لوم إنتنس (Prada L'Homme Intense) من دار Prada العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين سوسن وعنبر, باتشولي فوق قاعدة غنية من جلد, تونكا.", "notes": {"top": ["سوسن"], "heart": ["عنبر", "باتشولي"], "base": ["جلد", "تونكا", "صندل"]}, "dna": [62, 76, 38, 86, 48, 70], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "prada-luna-rossa-black", "name": "لونا روسا بلاك", "enName": "Luna Rossa Black", "brand": "Prada", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 890, "price100": 1260, "price10": 150, "stock": 20, "rating": 4.8, "sales": 240, "longevity": 10, "sillage": 8.1, "badge": "بودري دافئ", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر لونا روسا بلاك (Luna Rossa Black) من دار Prada العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين برغموت وأنجليكا, باتشولي فوق قاعدة غنية من كومارين, عنبر.", "notes": {"top": ["برغموت"], "heart": ["أنجليكا", "باتشولي"], "base": ["كومارين", "عنبر", "مسك"]}, "dna": [76, 62, 26, 42, 58, 88], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "armani-acqua-profondo", "name": "أكوا دي جيو بروفوندو", "enName": "Acqua di Giò Profondo", "brand": "Armani", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "صيفي ومنعش", "price50": 880, "price100": 1250, "price10": 145, "stock": 20, "rating": 4.8, "sales": 230, "longevity": 9, "sillage": 8.2, "badge": "انتعاش بحري عميق", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر أكوا دي جيو بروفوندو (Acqua di Giò Profondo) من دار Armani العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين نوتات بحرية, أكوزون وإكليل الجبل, سرو فوق قاعدة غنية من مسك, باتشولي.", "notes": {"top": ["نوتات بحرية", "أكوزون", "برغموت", "ماندرين أخضر"], "heart": ["إكليل الجبل", "سرو", "خزامى"], "base": ["مسك", "باتشولي", "عنبر معدني"]}, "dna": [25, 74, 98, 30, 42, 28], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 9 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "armani-stronger-intensely", "name": "سترونغر ويذ يو إنتنسلي", "enName": "Stronger With You Intensely", "brand": "Armani", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 840, "price100": 1190, "price10": 140, "stock": 20, "rating": 4.9, "sales": 190, "longevity": 12, "sillage": 9.0, "badge": "توفي وقرفة دافئة", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر سترونغر ويذ يو إنتنسلي (Stronger With You Intensely) من دار Armani العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين فلفل وردي, توت العرعر وتوفي, قرفة فوق قاعدة غنية من فانيليا, عنبر.", "notes": {"top": ["فلفل وردي", "توت العرعر", "بنفسج"], "heart": ["توفي", "قرفة", "خزامى", "مريمية"], "base": ["فانيليا", "عنبر", "تونكا", "سويد"]}, "dna": [84, 52, 16, 25, 86, 98], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 12 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "armani-si-passione", "name": "سي باسيوني", "enName": "Sì Passione", "brand": "Armani", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "نسائي", "season": "يومي وعمل", "price50": 890, "price100": 1280, "price10": 145, "stock": 20, "rating": 4.8, "sales": 240, "longevity": 9, "sillage": 8.0, "badge": "فاكهي زهري", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر سي باسيوني (Sì Passione) من دار Armani العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين كمثرى, كشمش أسود وورد, ياسمين فوق قاعدة غنية من فانيليا, خشب الأرز.", "notes": {"top": ["كمثرى", "كشمش أسود", "فلفل وردي"], "heart": ["ورد", "ياسمين", "هليوتروب"], "base": ["فانيليا", "خشب الأرز"]}, "dna": [30, 42, 64, 92, 28, 82], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 9 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "pdm-layton", "name": "لايتون", "enName": "Layton", "brand": "Parfums de Marly", "concentration": "Eau de Parfum", "family": "جلد وتوابل", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 1890, "price100": 2590, "price10": 260, "stock": 20, "rating": 4.9, "sales": 240, "longevity": 12, "sillage": 9.1, "badge": "تفاح وفانيليا ملكية", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر لايتون (Layton) من دار Parfums de Marly العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين تفاح, خزامى وإبرة الراعي, بنفسج فوق قاعدة غنية من فانيليا, هيل.", "notes": {"top": ["تفاح", "خزامى", "برغموت", "ماندرين"], "heart": ["إبرة الراعي", "بنفسج", "ياسمين"], "base": ["فانيليا", "هيل", "صندل", "فلفل", "غاياك"]}, "dna": [78, 72, 48, 44, 88, 90], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 12 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "pdm-herod", "name": "هيرود", "enName": "Herod", "brand": "Parfums de Marly", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 1850, "price100": 2550, "price10": 255, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 11, "sillage": 8.5, "badge": "تبغ وقرفة فاخرة", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر هيرود (Herod) من دار Parfums de Marly العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين قرفة, فلفل وأوراق التبغ, بخور فوق قاعدة غنية من فانيليا, أرز.", "notes": {"top": ["قرفة", "فلفل"], "heart": ["أوراق التبغ", "بخور", "أوسمانثوس", "لابدانوم"], "base": ["فانيليا", "أرز", "نجيل الهند", "مسك"]}, "dna": [90, 74, 14, 22, 92, 86], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "pdm-althair", "name": "ألتاير", "enName": "Althaïr", "brand": "Parfums de Marly", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 1950, "price100": 2690, "price10": 265, "stock": 20, "rating": 4.9, "sales": 300, "longevity": 12, "sillage": 8.8, "badge": "فانيليا بوربون فاخرة", "imageKey": "citrus", "pairWith": "oud-asrih-royal", "description": "عطر ألتاير (Althaïr) من دار Parfums de Marly العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين قرفة, هيل وفانيليا بوربون, إيليمي فوق قاعدة غنية من برالين, مسك.", "notes": {"top": ["قرفة", "هيل", "زهر البرتقال", "برغموت"], "heart": ["فانيليا بوربون", "إيليمي"], "base": ["برالين", "مسك", "أمبر وود", "غاياك"]}, "dna": [85, 62, 26, 32, 76, 96], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 12 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "pdm-delina", "name": "ديلينا", "enName": "Delina", "brand": "Parfums de Marly", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "نسائي", "season": "يومي وعمل", "price50": 1990, "price100": 2750, "price10": 270, "stock": 20, "rating": 4.9, "sales": 340, "longevity": 12, "sillage": 9.2, "badge": "أشهر ورد نيش", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر ديلينا (Delina) من دار Parfums de Marly العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين ليتشي, راوند وورد تركي, فاوانيا فوق قاعدة غنية من كشميران, بخور.", "notes": {"top": ["ليتشي", "راوند", "برغموت", "جوزة الطيب"], "heart": ["ورد تركي", "فاوانيا", "مسك", "فانيليا"], "base": ["كشميران", "بخور", "أرز", "نجيل الهند"]}, "dna": [38, 48, 62, 98, 35, 84], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 12 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "xerjoff-naxos", "name": "ناكسوس 1861", "enName": "XJ 1861 Naxos", "brand": "Xerjoff", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 1920, "price100": 2650, "price10": 260, "stock": 20, "rating": 4.9, "sales": 270, "longevity": 13, "sillage": 9.2, "badge": "عسل وتبغ صقلية", "imageKey": "citrus", "pairWith": "oud-asrih-royal", "description": "عطر ناكسوس 1861 (XJ 1861 Naxos) من دار Xerjoff العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين خزامى, برغموت وعسل, قرفة فوق قاعدة غنية من أوراق التبغ, فانيليا.", "notes": {"top": ["خزامى", "برغموت", "ليمون"], "heart": ["عسل", "قرفة", "كشميران", "ياسمين"], "base": ["أوراق التبغ", "فانيليا", "تونكا"]}, "dna": [86, 62, 42, 48, 84, 96], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 13 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "xerjoff-erba-pura", "name": "إيربا بورا", "enName": "Erba Pura", "brand": "Xerjoff", "concentration": "Eau de Parfum", "family": "حمضيات", "gender": "للجنسين", "season": "صيفي ومنعش", "price50": 1850, "price100": 2550, "price10": 255, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 15, "sillage": 9.8, "badge": "فواكه وبقاء خارق", "imageKey": "citrus", "pairWith": "oud-asrih-royal", "description": "عطر إيربا بورا (Erba Pura) من دار Xerjoff العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين برتقال صقلية, برغموت كالابريا وسلة فواكه متوسطية فوق قاعدة غنية من مسك أبيض, فانيليا مدغشقر.", "notes": {"top": ["برتقال صقلية", "برغموت كالابريا", "ليمون"], "heart": ["سلة فواكه متوسطية"], "base": ["مسك أبيض", "فانيليا مدغشقر", "عنبر"]}, "dna": [55, 35, 78, 42, 25, 94], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 15 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "xerjoff-alexandria-ii", "name": "إسكندرية 2", "enName": "Alexandria II", "brand": "Xerjoff", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 2450, "price100": 3450, "price10": 340, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 15, "sillage": 9.6, "badge": "تحفة شرقية إيطالية", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر إسكندرية 2 (Alexandria II) من دار Xerjoff العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين خشب الورد, خزامى وورد, أرز فوق قاعدة غنية من عود لاوسي, صندل.", "notes": {"top": ["خشب الورد", "خزامى", "قرفة", "تفاح"], "heart": ["ورد", "أرز", "زنبق الوادي"], "base": ["عود لاوسي", "صندل", "فانيليا", "عنبر", "مسك"]}, "dna": [98, 88, 22, 52, 76, 84], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 15 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "amouage-reflection", "name": "ريفليكشن مان", "enName": "Reflection Man", "brand": "Amouage", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "رجالي", "season": "يومي وعمل", "price50": 2100, "price100": 2890, "price10": 280, "stock": 20, "rating": 4.9, "sales": 250, "longevity": 11, "sillage": 8.6, "badge": "زهر أبيض ملكي", "imageKey": "iris", "pairWith": "oud-asrih-royal", "description": "عطر ريفليكشن مان (Reflection Man) من دار Amouage العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين إكليل الجبل, فلفل وردي وياسمين, نيرولي فوق قاعدة غنية من صندل, نجيل الهند.", "notes": {"top": ["إكليل الجبل", "فلفل وردي", "بيتيغرين"], "heart": ["ياسمين", "نيرولي", "سوسن", "يلانغ"], "base": ["صندل", "نجيل الهند", "أرز", "باتشولي"]}, "dna": [45, 78, 72, 92, 54, 48], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "amouage-interlude", "name": "إنترلود مان (الوحش الأزرق)", "enName": "Interlude Man", "brand": "Amouage", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 2250, "price100": 3100, "price10": 295, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 16, "sillage": 9.9, "badge": "أقوى ثبات عالمياً", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر إنترلود مان (الوحش الأزرق) (Interlude Man) من دار Amouage العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين أوريغانو, فلفل وبخور, أوبوبوناكس فوق قاعدة غنية من عود, جلد.", "notes": {"top": ["أوريغانو", "فلفل", "برغموت"], "heart": ["بخور", "أوبوبوناكس", "عنبر", "لابدانوم"], "base": ["عود", "جلد", "صندل", "باتشولي"]}, "dna": [98, 86, 10, 15, 96, 65], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 16 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "guerlain-ideal-edp", "name": "لوم إيديال أو دو بارفان", "enName": "L'Homme Idéal EDP", "brand": "Guerlain", "concentration": "Eau de Parfum", "family": "جلد وتوابل", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 890, "price100": 1280, "price10": 145, "stock": 20, "rating": 4.8, "sales": 240, "longevity": 10, "sillage": 8.3, "badge": "لوز وكرز وجلد", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر لوم إيديال أو دو بارفان (L'Homme Idéal EDP) من دار Guerlain العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين لوز, توابل وكرز, فانيليا فوق قاعدة غنية من جلد, تونكا.", "notes": {"top": ["لوز", "توابل", "خزامى", "برغموت"], "heart": ["كرز", "فانيليا", "بخور", "ورد"], "base": ["جلد", "تونكا", "صندل"]}, "dna": [72, 64, 24, 40, 74, 92], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "guerlain-habit-rouge", "name": "أبي روج", "enName": "Habit Rouge", "brand": "Guerlain", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 860, "price100": 1220, "price10": 140, "stock": 20, "rating": 4.8, "sales": 210, "longevity": 10, "sillage": 8.2, "badge": "تراث فرنسي عريق", "imageKey": "citrus", "pairWith": "oud-asrih-royal", "description": "عطر أبي روج (Habit Rouge) من دار Guerlain العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين ليمون, برتقال وورد, قرنفل فوق قاعدة غنية من جلد, فانيليا.", "notes": {"top": ["ليمون", "برتقال", "برغموت"], "heart": ["ورد", "قرنفل", "صندل", "أرز"], "base": ["جلد", "فانيليا", "عنبر", "بنزوين"]}, "dna": [78, 72, 52, 55, 68, 76], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "guerlain-mon-guerlain", "name": "مون غيرلان", "enName": "Mon Guerlain", "brand": "Guerlain", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "نسائي", "season": "يومي وعمل", "price50": 920, "price100": 1320, "price10": 150, "stock": 20, "rating": 4.8, "sales": 270, "longevity": 10, "sillage": 8.1, "badge": "خزامى وفانيليا تاهيتي", "imageKey": "iris", "pairWith": "oud-asrih-royal", "description": "عطر مون غيرلان (Mon Guerlain) من دار Guerlain العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين خزامى, برغموت وسوسن, ياسمين سامباك فوق قاعدة غنية من فانيليا تاهيتي, كومارين.", "notes": {"top": ["خزامى", "برغموت"], "heart": ["سوسن", "ياسمين سامباك", "ورد"], "base": ["فانيليا تاهيتي", "كومارين", "صندل أسترالي"]}, "dna": [48, 52, 56, 88, 28, 88], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "jpg-le-male-le-parfum", "name": "لو مال لو بارفان", "enName": "Le Male Le Parfum", "brand": "JPG", "concentration": "Eau de Parfum Intense", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 850, "price100": 1190, "price10": 140, "stock": 20, "rating": 4.9, "sales": 200, "longevity": 11, "sillage": 8.9, "badge": "هيل وفانيليا جذابة", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر لو مال لو بارفان (Le Male Le Parfum) من دار JPG العالمية بتركيز Eau de Parfum Intense؛ توليفة متوازنة تجمع بين هيل وخزامى, سوسن فوق قاعدة غنية من فانيليا, نوتات شرقية.", "notes": {"top": ["هيل"], "heart": ["خزامى", "سوسن"], "base": ["فانيليا", "نوتات شرقية", "أخشاب"]}, "dna": [82, 64, 30, 52, 80, 94], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "jpg-le-male-elixir", "name": "لو مال إليكسير", "enName": "Le Male Elixir", "brand": "JPG", "concentration": "Parfum", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 920, "price100": 1290, "price10": 150, "stock": 20, "rating": 4.9, "sales": 270, "longevity": 13, "sillage": 9.4, "badge": "عسل وتبغ وفانيليا", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر لو مال إليكسير (Le Male Elixir) من دار JPG العالمية بتركيز Parfum؛ توليفة متوازنة تجمع بين خزامى, نعناع وفانيليا, بنزوين فوق قاعدة غنية من عسل, تونكا.", "notes": {"top": ["خزامى", "نعناع"], "heart": ["فانيليا", "بنزوين"], "base": ["عسل", "تونكا", "تبغ"]}, "dna": [86, 56, 28, 30, 72, 98], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 13 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "versace-eros-edp", "name": "فرزاتشي إيروس", "enName": "Eros EDP", "brand": "Versace", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 720, "price100": 990, "price10": 120, "stock": 20, "rating": 4.8, "sales": 270, "longevity": 10, "sillage": 8.7, "badge": "جذاب ومشرق", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر فرزاتشي إيروس (Eros EDP) من دار Versace العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين نعناع, تفاح مسكّر وأمبروكسان, إبرة الراعي فوق قاعدة غنية من فانيليا مدغشقر, أرز.", "notes": {"top": ["نعناع", "تفاح مسكّر", "ليمون"], "heart": ["أمبروكسان", "إبرة الراعي", "مريمية"], "base": ["فانيليا مدغشقر", "أرز", "صندل", "باتشولي"]}, "dna": [54, 68, 76, 25, 48, 88], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "versace-dylan-blue", "name": "ديلان بلو", "enName": "Pour Homme Dylan Blue", "brand": "Versace", "concentration": "Eau de Toilette", "family": "خشبي ومنعش", "gender": "رجالي", "season": "يومي وعمل", "price50": 680, "price100": 940, "price10": 115, "stock": 20, "rating": 4.8, "sales": 230, "longevity": 9, "sillage": 8.2, "badge": "يومي متعدد الاستخدام", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر ديلان بلو (Pour Homme Dylan Blue) من دار Versace العالمية بتركيز Eau de Toilette؛ توليفة متوازنة تجمع بين نوتات مائية, برغموت وأوراق البنفسج, فلفل أسود فوق قاعدة غنية من مسك, بخور.", "notes": {"top": ["نوتات مائية", "برغموت", "جريب فروت", "أوراق التين"], "heart": ["أوراق البنفسج", "فلفل أسود", "أمبروكسان"], "base": ["مسك", "بخور", "تونكا", "زعفران"]}, "dna": [42, 78, 88, 28, 56, 46], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 9 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "valentino-coral-fantasy", "name": "بورن إن روما كورال فانتاسي", "enName": "Born In Roma Coral Fantasy", "brand": "Valentino", "concentration": "Eau de Toilette", "family": "جلد وتوابل", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 790, "price100": 1120, "price10": 130, "stock": 20, "rating": 4.8, "sales": 340, "longevity": 10, "sillage": 8.5, "badge": "تفاح أحمر وتبغ", "imageKey": "rose", "pairWith": "oud-asrih-royal", "description": "عطر بورن إن روما كورال فانتاسي (Born In Roma Coral Fantasy) من دار Valentino العالمية بتركيز Eau de Toilette؛ توليفة متوازنة تجمع بين تفاح أحمر, هيل وخزامى, مريمية فوق قاعدة غنية من تبغ, باتشولي.", "notes": {"top": ["تفاح أحمر", "هيل", "برغموت"], "heart": ["خزامى", "مريمية", "إبرة الراعي"], "base": ["تبغ", "باتشولي", "نجيل الهند"]}, "dna": [74, 70, 52, 34, 78, 82], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "ch-212-men-nyc", "name": "212 مين نيويورك", "enName": "212 Men NYC", "brand": "Carolina Herrera", "concentration": "Eau de Toilette", "family": "خشبي ومنعش", "gender": "رجالي", "season": "صيفي ومنعش", "price50": 690, "price100": 960, "price10": 115, "stock": 20, "rating": 4.8, "sales": 240, "longevity": 8, "sillage": 7.6, "badge": "عشبي نظيف ومنعش", "imageKey": "citrus", "pairWith": "oud-asrih-royal", "description": "عطر 212 مين نيويورك (212 Men NYC) من دار Carolina Herrera العالمية بتركيز Eau de Toilette؛ توليفة متوازنة تجمع بين نوتات خضراء, جريب فروت وزنجبيل, بنفسج فوق قاعدة غنية من مسك, خشب الصندل.", "notes": {"top": ["نوتات خضراء", "جريب فروت", "برغموت", "خزامى"], "heart": ["زنجبيل", "بنفسج", "غاردينيا", "مريمية"], "base": ["مسك", "خشب الصندل", "بخور", "نجيل الهند"]}, "dna": [24, 76, 95, 42, 48, 30], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 8 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "boss-bottled-absolu", "name": "بوس بوتلد أبسولو", "enName": "Boss Bottled Absolu", "brand": "Hugo Boss", "concentration": "Parfum Intense", "family": "جلد وتوابل", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 860, "price100": 1240, "price10": 145, "stock": 20, "rating": 4.9, "sales": 210, "longevity": 13, "sillage": 9.2, "badge": "جلد وأخشاب مسائية", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر بوس بوتلد أبسولو (Boss Bottled Absolu) من دار Hugo Boss العالمية بتركيز Parfum Intense؛ توليفة متوازنة تجمع بين جلد, بخور وباتشولي, مر فوق قاعدة غنية من خشب الأرز, دافانا.", "notes": {"top": ["جلد", "بخور"], "heart": ["باتشولي", "مر"], "base": ["خشب الأرز", "دافانا"]}, "dna": [88, 90, 16, 18, 84, 74], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 13 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "montblanc-legend-blue", "name": "مون بلان ليجند بلو", "enName": "Legend Blue", "brand": "Montblanc", "concentration": "Eau de Parfum", "family": "خشبي ومنعش", "gender": "رجالي", "season": "يومي وعمل", "price50": 650, "price100": 920, "price10": 110, "stock": 20, "rating": 4.8, "sales": 200, "longevity": 9, "sillage": 7.8, "badge": "أخشاب مائية نظيفة", "imageKey": "marine", "pairWith": "oud-asrih-royal", "description": "عطر مون بلان ليجند بلو (Legend Blue) من دار Montblanc العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين خزامى, نعناع وأرز, خشب الصندل فوق قاعدة غنية من أمبروكسان, طحلب.", "notes": {"top": ["خزامى", "نعناع"], "heart": ["أرز", "خشب الصندل"], "base": ["أمبروكسان", "طحلب"]}, "dna": [28, 86, 90, 35, 38, 36], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 9 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "lattafa-khamrah", "name": "لطافة خمرة", "enName": "Khamrah", "brand": "Lattafa", "concentration": "Eau de Parfum", "family": "شرقي وعود", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 290, "price100": 390, "price10": 65, "stock": 20, "rating": 4.9, "sales": 240, "longevity": 13, "sillage": 9.3, "badge": "أفضل قيمة عالمية", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر لطافة خمرة (Khamrah) من دار Lattafa العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين قرفة, جوزة الطيب وتمر, برالين فوق قاعدة غنية من فانيليا, تونكا.", "notes": {"top": ["قرفة", "جوزة الطيب", "برغموت"], "heart": ["تمر", "برالين", "مسك الروم"], "base": ["فانيليا", "تونكا", "أمبر وود", "مر"]}, "dna": [92, 54, 14, 24, 88, 98], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 13 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "moncler-le-solstice", "name": "مونكلير لو سولستيس", "enName": "Le Solstice", "brand": "Moncler", "concentration": "Eau de Parfum", "family": "زهري وبودري", "gender": "للجنسين", "season": "شتوي ومسائي", "price50": 1350, "price100": 1890, "price10": 210, "stock": 20, "rating": 4.8, "sales": 300, "longevity": 10, "sillage": 7.9, "badge": "سوسن وصندل بودري نقي", "imageKey": "iris", "pairWith": "oud-asrih-royal", "description": "عطر مونكلير لو سولستيس (Le Solstice) من دار Moncler العالمية بتركيز Eau de Parfum؛ توليفة متوازنة تجمع بين سوسن بودري وخشب الصندل فوق قاعدة غنية من مسك أبيض.", "notes": {"top": ["سوسن بودري"], "heart": ["خشب الصندل"], "base": ["مسك أبيض"]}, "dna": [35, 76, 62, 90, 25, 64], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 10 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}, {"id": "paco-1million-royal", "name": "ون مليون رويال", "enName": "1 Million Royal", "brand": "Paco Rabanne", "concentration": "Parfum", "family": "شرقي وعود", "gender": "رجالي", "season": "شتوي ومسائي", "price50": 820, "price100": 1150, "price10": 135, "stock": 20, "rating": 4.9, "sales": 170, "longevity": 11, "sillage": 8.9, "badge": "ملكي جريء", "imageKey": "oud", "pairWith": "oud-asrih-royal", "description": "عطر ون مليون رويال (1 Million Royal) من دار Paco Rabanne العالمية بتركيز Parfum؛ توليفة متوازنة تجمع بين هيل, ماندرين وخزامى, مريمية فوق قاعدة غنية من بنزوين, أرز.", "notes": {"top": ["هيل", "ماندرين", "برغموت"], "heart": ["خزامى", "مريمية", "بنفسج"], "base": ["بنزوين", "أرز", "باتشولي"]}, "dna": [78, 72, 34, 38, 76, 86], "reviews": [{"author": "تقييم معتمد — المغرب", "rating": 5, "text": "أصلي 100% وثبات رائع يصل إلى 11 ساعات، أنصح به بشدة.", "date": "حديثاً"}]}];
+    GLOBAL_CATALOG_RAW.forEach(item => {
+      item.image = IMG[item.imageKey] || IMG.oud;
+      delete item.imageKey;
+      DEFAULT_PERFUMES.push(item);
+    });
+
     const SAMPLE_OPTIONS = [
       "عود اصريح الملكي (2ml)",
       "سوسن تيتوان المخملي (2ml)",
@@ -760,11 +822,17 @@
     ];
 
     // ================= APPLICATION STATE =================
-    const STORAGE_KEY = "asrih_parfum_store_v1";
+    const STORAGE_KEY = "asrih_parfum_store_v2";
+    // ضع رابط Google Apps Script هنا ليعمل لجميع الزبائن من أي جهاز
+    const DEFAULT_SHEETS_WEBHOOK = "";
+    const WEB3FORMS_ACCESS_KEY = "01d8cec6-0187-4ff0-9c1b-644af3b5b802";
     const state = {
       perfumes: JSON.parse(JSON.stringify(DEFAULT_PERFUMES)),
       currency: "MAD",
+      whatsappNumber: "",
+      sheetsWebhookUrl: DEFAULT_SHEETS_WEBHOOK,
       search: "",
+      brand: "الكل",
       family: "الكل",
       gender: "الكل",
       season: "الكل",
@@ -790,6 +858,7 @@
           items: [{ name: "عود اصريح الملكي", size: "100ml", qty: 1, engraving: "OMAR" }]
         }
       ],
+      visibleLimit: 16,
       adminTab: "overview",
       activeProductId: null,
       activeSize: "100",
@@ -812,6 +881,8 @@
           if (Array.isArray(parsed.cart)) state.cart = parsed.cart;
           if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
           if (parsed.currency && CURRENCIES[parsed.currency]) state.currency = parsed.currency;
+          if (typeof parsed.whatsappNumber === "string") state.whatsappNumber = parsed.whatsappNumber;
+          if (typeof parsed.sheetsWebhookUrl === "string" && parsed.sheetsWebhookUrl) state.sheetsWebhookUrl = parsed.sheetsWebhookUrl;
         }
       } catch (e) {}
     }
@@ -823,7 +894,9 @@
           wishlist: state.wishlist,
           cart: state.cart,
           orders: state.orders,
-          currency: state.currency
+          currency: state.currency,
+          whatsappNumber: state.whatsappNumber,
+          sheetsWebhookUrl: state.sheetsWebhookUrl
         }));
       } catch (e) {}
     }
@@ -895,17 +968,36 @@
       document.getElementById("familyFilters").innerHTML = `<span class="text-xs text-muted ml-2">العائلة العطرية:</span>` + pillHtml(families, state.family, "family");
       document.getElementById("genderFilters").innerHTML = `<span class="text-xs text-muted ml-2">التصنيف:</span>` + pillHtml(genders, state.gender, "gender");
       document.getElementById("seasonFilters").innerHTML = `<span class="text-xs text-muted ml-2">الموسم:</span>` + pillHtml(seasons, state.season, "season");
+      const brandSel = document.getElementById("brandSelect");
+      if (brandSel) {
+        const brands = ["الكل", ...Array.from(new Set(state.perfumes.map(p => p.brand || "دار اصريح")))];
+        brandSel.innerHTML = brands.map(b => `<option value="${b}" ${state.brand === b ? "selected" : ""}>${b === "الكل" ? `جميع الدور العالمية (${state.perfumes.length})` : b}</option>`).join("");
+      }
+      renderMaisonStrip();
+    }
+
+    function renderMaisonStrip() {
+      const strip = document.getElementById("maisonStrip");
+      if (!strip) return;
+      const featuredBrands = ["الكل", "دار اصريح", "Dior", "Chanel", "Tom Ford", "Creed", "MFK", "YSL", "Prada", "Armani", "Parfums de Marly", "Xerjoff", "Amouage", "Guerlain", "Lattafa"];
+      strip.innerHTML = featuredBrands.map(b => {
+        const active = state.brand === b;
+        return `<button type="button" data-maison="${b}" class="shrink-0 px-4 py-2 rounded-full text-xs font-serifEn tracking-wider uppercase font-semibold transition ${
+          active ? "gold-btn shadow-md" : "bg-card/70 border border-gold-300/15 text-ivory/80 hover:border-gold-300/45 hover:text-gold-200"
+        }">${b === "الكل" ? "ALL MAISONS" : b}</button>`;
+      }).join("");
     }
 
     function getFilteredPerfumes() {
       const q = state.search.trim().toLowerCase();
       let list = state.perfumes.filter(p => {
+        if (state.brand !== "الكل" && (p.brand || "دار اصريح") !== state.brand) return false;
         if (state.family !== "الكل" && p.family !== state.family) return false;
         if (state.gender !== "الكل" && p.gender !== state.gender) return false;
         if (state.season !== "الكل" && p.season !== state.season) return false;
         if (q) {
           const allText = [
-            p.name, p.enName, p.family, p.description,
+            p.name, p.enName, p.brand || "", p.family, p.description,
             ...p.notes.top, ...p.notes.heart, ...p.notes.base
           ].join(" ").toLowerCase();
           if (!allText.includes(q)) return false;
@@ -928,7 +1020,7 @@
       const empty = document.getElementById("emptyState");
       document.getElementById("resultsCount").textContent = list.length;
 
-      const hasFilters = state.family !== "الكل" || state.gender !== "الكل" || state.season !== "الكل" || state.search.trim() !== "";
+      const hasFilters = state.brand !== "الكل" || state.family !== "الكل" || state.gender !== "الكل" || state.season !== "الكل" || state.search.trim() !== "";
       document.getElementById("resetFiltersBtn").classList.toggle("hidden", !hasFilters);
 
       if (!list.length) {
@@ -938,7 +1030,12 @@
       }
       empty.classList.add("hidden");
 
-      grid.innerHTML = list.map(p => {
+      const visibleList = list.slice(0, state.visibleLimit);
+      const loadMoreWrap = document.getElementById("loadMoreWrap");
+      if (loadMoreWrap) {
+        loadMoreWrap.classList.toggle("hidden", list.length <= state.visibleLimit);
+      }
+      grid.innerHTML = visibleList.map(p => {
         const isFav = state.wishlist.includes(p.id);
         const isComp = state.compare.includes(p.id);
         const outOfStock = p.stock <= 0;
@@ -968,24 +1065,22 @@
                 </button>
               </div>
 
-              <!-- Bottom Overlay Info -->
-              <div class="absolute bottom-3 right-3 left-3 flex items-center justify-between text-[11px] text-gold-100/90">
-                <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-gold-300"></i> ثبات ${p.longevity}س</span>
-                <span class="flex items-center gap-1"><i data-lucide="star" class="w-3.5 h-3.5 text-gold-300 fill-current"></i> ${p.rating}</span>
+              <!-- Subtle Bottom Longevity Pill -->
+              <div class="absolute bottom-3 right-3 flex items-center gap-2 text-[11px] text-gold-100/90">
+                <span class="px-2.5 py-0.5 rounded-full bg-obsidian/80 backdrop-blur border border-gold-300/20 flex items-center gap-1">
+                  <i data-lucide="clock" class="w-3 h-3 text-gold-300"></i> ${p.longevity}س
+                </span>
               </div>
             </div>
 
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center justify-between text-[11px] text-gold-300/90 mb-1">
-                  <span>${p.family}</span>
-                  <span>${p.gender}</span>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-serifEn uppercase tracking-[0.16em] text-gold-300 font-semibold">${p.brand || "دار اصريح"}</span>
+                  <span class="text-muted">${p.family}</span>
                 </div>
-                <h3 class="font-serifAr text-xl font-bold text-ivory cursor-pointer hover:text-gold-200 transition" data-open-product="${p.id}">${p.name}</h3>
-                <div class="font-serifEn text-xs tracking-wider text-muted">${p.enName} • ${p.concentration}</div>
-                <div class="flex flex-wrap gap-1 mt-2.5">
-                  ${p.notes.top.slice(0, 2).concat(p.notes.heart.slice(0, 1)).map(n => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-obsidian border border-gold-300/15 text-ivory/80">${n}</span>`).join("")}
-                </div>
+                <h3 class="font-serifAr text-xl font-bold text-ivory cursor-pointer hover:text-gold-200 transition leading-snug" data-open-product="${p.id}">${p.name}</h3>
+                <div class="font-serifEn text-xs tracking-wider text-muted/90">${p.enName}</div>
               </div>
 
               <div class="pt-3 border-t border-gold-300/10 flex items-center justify-between gap-2">
@@ -1370,8 +1465,11 @@
               </div>
             </div>
 
+            <button type="button" id="sendOrderWhatsappBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> إرسال الطلب مباشرة عبر واتساب الآن
+            </button>
             <button type="button" id="copyOrderWhatsappBtn" class="w-full gold-btn py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
-              <i data-lucide="copy" class="w-4 h-4"></i> نسخ ملخص الطلب لإرساله عبر واتساب
+              <i data-lucide="copy" class="w-4 h-4"></i> نسخ ملخص الطلب
             </button>
             <button type="button" id="continueShoppingBtn" class="w-full py-2.5 rounded-xl bg-card border border-gold-300/25 text-gold-200 text-xs font-bold">
               العودة لتصفّح العطور
@@ -1379,6 +1477,12 @@
           </div>
         `;
         if (window.lucide) lucide.createIcons();
+        const buildWaSummary = () => `طلب جديد من متجر ASRIH PARFUM%0Aرقم الطلب: ${ord.id}%0Aالاسم: ${ord.customer}%0Aالمدينة: ${ord.city}%0Aالهاتف: ${ord.phone}%0Aالمنتجات:%0A${ord.items.map(i => `- ${i.name} (${i.size}ml) × ${i.qty}${i.engraving ? ` [نقش: ${i.engraving}]` : ""}`).join("%0A")}%0Aالإجمالي: ${formatPrice(ord.totalMAD)}`;
+        document.getElementById("sendOrderWhatsappBtn").addEventListener("click", () => {
+          const cleanPhone = (state.whatsappNumber || "").replace(/[^0-9]/g, "");
+          const waUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${buildWaSummary()}` : `https://wa.me/?text=${buildWaSummary()}`;
+          window.open(waUrl, "_blank", "noopener");
+        });
         document.getElementById("copyOrderWhatsappBtn").addEventListener("click", () => {
           const summary = `طلب جديد من ASRIH PARFUM\nرقم الطلب: ${ord.id}\nالاسم: ${ord.customer}\nالمدينة: ${ord.city}\nالهاتف: ${ord.phone}\nالمنتجات:\n${ord.items.map(i => `- ${i.name} (${i.size}ml) × ${i.qty}${i.engraving ? ` [نقش: ${i.engraving}]` : ""}`).join("\n")}\nالمجموع: ${formatPrice(ord.totalMAD)}`;
           copyTextSafe(summary, "تم نسخ ملخص الطلب بنجاح!");
@@ -1520,6 +1624,58 @@
               p.sales += item.qty;
             }
           });
+
+          // 1. إرسال تلقائي للبريد الإلكتروني عبر Web3Forms
+          if (WEB3FORMS_ACCESS_KEY) {
+            try {
+              const itemsFormatted = newOrder.items.map(i => `${i.name} (${i.size}ml × ${i.qty})${i.engraving ? ` [نقش: ${i.engraving}]` : ""}`).join(" | ");
+              fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify({
+                  access_key: WEB3FORMS_ACCESS_KEY,
+                  subject: `طلب جديد ASRIH PARFUM — ${newOrder.id} (${newOrder.customer})`,
+                  from_name: "ASRIH PARFUM Store",
+                  "رقم_الطلب": newOrder.id,
+                  "التاريخ": newOrder.date,
+                  "اسم_المشتري": newOrder.customer,
+                  "رقم_الهاتف": newOrder.phone,
+                  "المدينة": newOrder.city,
+                  "العنوان": newOrder.address,
+                  "طريقة_الدفع": newOrder.payment,
+                  "المنتجات": itemsFormatted,
+                  "العينات_المجانية": (newOrder.samples || []).join(" ، "),
+                  "الإجمالي_د_م": `${newOrder.totalMAD} MAD`
+                })
+              }).catch(() => {});
+            } catch (err) {}
+          }
+
+          // 2. إرسال اختياري لـ Google Sheets إن تم ضبطه
+          const targetWebhook = (state.sheetsWebhookUrl || DEFAULT_SHEETS_WEBHOOK || "").trim();
+          if (targetWebhook && targetWebhook.startsWith("https://")) {
+            try {
+              const payload = {
+                id: newOrder.id,
+                date: newOrder.date,
+                customer: newOrder.customer,
+                phone: newOrder.phone,
+                city: newOrder.city,
+                address: newOrder.address,
+                payment: newOrder.payment,
+                itemsText: newOrder.items.map(i => `${i.name} (${i.size}ml × ${i.qty})${i.engraving ? ` [نقش: ${i.engraving}]` : ""}`).join(" | "),
+                samplesText: (newOrder.samples || []).join(" ، "),
+                totalMAD: newOrder.totalMAD,
+                status: newOrder.status
+              };
+              fetch(targetWebhook, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+              }).catch(() => {});
+            } catch (err) {}
+          }
 
           state.orders.unshift(newOrder);
           state.lastOrder = newOrder;
@@ -1942,6 +2098,26 @@
             </div>
           </div>
 
+          <div class="p-4 rounded-2xl bg-obsidian border border-gold-300/20 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-gold-200">ربط رقم واتساب المتجر (لإرسال الطلبات مباشرة)</div>
+              <div class="text-[11px] text-muted">أدخل الرقم بالصيغة الدولية بدون + (مثال: 212612345678)</div>
+            </div>
+            <div class="flex gap-2">
+              <input id="adminWaInput" type="tel" value="${state.whatsappNumber || ""}" placeholder="2126XXXXXXXX" class="bg-card border border-gold-300/25 rounded-xl px-3 py-1.5 text-xs text-ivory w-40" />
+              <button type="button" id="saveAdminWaBtn" class="gold-btn px-4 py-1.5 rounded-xl text-xs font-bold">حفظ</button>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-obsidian border border-gold-300/20 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-gold-200">رابط Google Sheets (Apps Script Web App)</div>
+              <div class="text-[11px] text-muted">استقبال طلبات الزبائن تلقائياً في جدول Google Sheets</div>
+            </div>
+            <div class="flex gap-2 flex-1 sm:max-w-sm">
+              <input id="adminSheetsInput" type="url" value="${state.sheetsWebhookUrl || ""}" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-card border border-gold-300/25 rounded-xl px-3 py-1.5 text-xs text-ivory" />
+              <button type="button" id="saveAdminSheetsBtn" class="gold-btn px-4 py-1.5 rounded-xl text-xs font-bold shrink-0">ربط</button>
+            </div>
+          </div>
           <h4 class="text-sm font-bold text-gold-200 mb-3">سجل الطلبات المباشر</h4>
           <div class="space-y-2.5">
             ${state.orders.map(o => `
@@ -1964,6 +2140,22 @@
             `).join("")}
           </div>
         `;
+        const saveWaBtn = document.getElementById("saveAdminWaBtn");
+        if (saveWaBtn) {
+          saveWaBtn.addEventListener("click", () => {
+            state.whatsappNumber = document.getElementById("adminWaInput").value.trim();
+            saveState();
+            showToast("تم حفظ رقم واتساب المتجر بنجاح!");
+          });
+        }
+        const saveSheetsBtn = document.getElementById("saveAdminSheetsBtn");
+        if (saveSheetsBtn) {
+          saveSheetsBtn.addEventListener("click", () => {
+            state.sheetsWebhookUrl = document.getElementById("adminSheetsInput").value.trim();
+            saveState();
+            showToast("تم حفظ رابط Google Sheets بنجاح!");
+          });
+        }
         content.querySelectorAll("[data-order-status]").forEach(sel => {
           sel.addEventListener("change", () => {
             const ord = state.orders.find(x => x.id === sel.dataset.orderStatus);
@@ -2129,6 +2321,13 @@
       compBadge.textContent = state.compare.length;
       compBadge.classList.toggle("hidden", state.compare.length === 0);
       document.getElementById("mobileCompareCount").textContent = `${state.compare.length}/3`;
+      const mCart = document.getElementById("mCartBadge");
+      if (mCart) mCart.textContent = cartCount;
+      const mWish = document.getElementById("mWishBadge");
+      if (mWish) {
+        mWish.textContent = state.wishlist.length;
+        mWish.classList.toggle("hidden", state.wishlist.length === 0);
+      }
     }
 
     function bindEvents() {
@@ -2155,6 +2354,39 @@
         state.search = e.target.value;
         renderCatalog();
       });
+      document.getElementById("maisonStrip").addEventListener("click", e => {
+        const btn = e.target.closest("[data-maison]");
+        if (!btn) return;
+        state.brand = btn.dataset.maison;
+        state.visibleLimit = 16;
+        renderFilterPills();
+        renderCatalog();
+        document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("mNavSearchBtn").addEventListener("click", () => {
+        document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
+        setTimeout(() => document.getElementById("searchInput").focus(), 350);
+      });
+      document.getElementById("mNavSommelierBtn").addEventListener("click", openSommelier);
+      document.getElementById("mNavWishBtn").addEventListener("click", openWishlistModal);
+      document.getElementById("mNavCartBtn").addEventListener("click", () => {
+        state.cartStep = "bag";
+        openCartDrawer();
+      });
+      document.getElementById("brandSelect").addEventListener("change", e => {
+        state.brand = e.target.value;
+        state.visibleLimit = 16;
+        renderMaisonStrip();
+        renderCatalog();
+      });
+      document.getElementById("loadMoreBtn").addEventListener("click", () => {
+        state.visibleLimit += 16;
+        renderCatalog();
+      });
+      document.getElementById("showAllBtn").addEventListener("click", () => {
+        state.visibleLimit = state.perfumes.length + 100;
+        renderCatalog();
+      });
       document.getElementById("sortSelect").addEventListener("change", e => {
         state.sort = e.target.value;
         renderCatalog();
@@ -2172,7 +2404,7 @@
       });
 
       const resetAll = () => {
-        state.family = "الكل"; state.gender = "الكل"; state.season = "الكل"; state.search = "";
+        state.brand = "الكل"; state.family = "الكل"; state.gender = "الكل"; state.season = "الكل"; state.search = ""; state.visibleLimit = 16;
         document.getElementById("searchInput").value = "";
         renderFilterPills(); renderCatalog();
       };
